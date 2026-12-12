@@ -26,7 +26,7 @@ export default function App() {
   const [activeSessionId, setActiveSessionId] = useState<string | undefined>(undefined)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [sidebarOpen, setSidebarOpen] = useState(false)
-  const [dark, setDark] = useState(true)
+  const [dark, setDark] = useState(() => localStorage.getItem('virallens_theme') !== 'light')
   const [toasts, setToasts] = useState<ToastItem[]>([])
 
   const addToast = useCallback((type: ToastType, message: string) => {
@@ -43,6 +43,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
+    localStorage.setItem('virallens_theme', dark ? 'dark' : 'light')
   }, [dark])
 
   const loadDocuments = useCallback(async () => {

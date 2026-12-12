@@ -52,7 +52,7 @@ export function AuthView({ onSuccess, onToast }: Props) {
     <div className="min-h-screen flex items-center justify-center p-4 bg-[var(--bg-obsidian)]">
       <div className="w-full max-w-md rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 backdrop-blur-xl p-8 shadow-2xl">
         <div className="flex items-center gap-2.5 mb-6">
-          <div className="h-10 w-10 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+          <div className="h-10 w-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
             <Sparkles className="h-5 w-5" />
           </div>
           <div>
@@ -68,9 +68,9 @@ export function AuthView({ onSuccess, onToast }: Props) {
               setMode('login')
               setError('')
             }}
-            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${
+            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
               mode === 'login'
-                ? 'bg-[#6366F1] text-white shadow-sm'
+                ? 'bg-emerald-600 text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -82,9 +82,9 @@ export function AuthView({ onSuccess, onToast }: Props) {
               setMode('register')
               setError('')
             }}
-            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all ${
+            className={`flex-1 py-2 text-sm font-medium rounded-lg transition-all duration-200 ${
               mode === 'register'
-                ? 'bg-[#6366F1] text-white shadow-sm'
+                ? 'bg-emerald-600 text-white shadow-sm'
                 : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
             }`}
           >
@@ -162,7 +162,7 @@ export function AuthView({ onSuccess, onToast }: Props) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full rounded-xl bg-[#6366F1] hover:bg-indigo-500 disabled:opacity-60 text-white font-medium py-2.5 text-sm transition-colors shadow-lg shadow-indigo-500/20"
+            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white font-medium py-2.5 text-sm transition-all duration-200 shadow-lg shadow-emerald-500/20"
           >
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Account'}
           </button>
@@ -182,7 +182,7 @@ export function AuthView({ onSuccess, onToast }: Props) {
         </a>
 
         <div className="mt-5 flex items-center justify-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
-          <ShieldCheck className="h-3.5 w-3.5 text-indigo-400" />
+          <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
           <span>Protected by 5-attempt / 1-hour lockout &amp; HTTP-only sessions</span>
         </div>
       </div>

@@ -27,7 +27,7 @@ function downloadTableCsv(headers: string[], rows: string[][]) {
 }
 
 function renderInline(text: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g)
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\(https?:\/\/[^)]+\))/g)
   return parts.map((part, idx) => {
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
@@ -44,6 +44,20 @@ function renderInline(text: string): React.ReactNode[] {
         >
           {part.slice(1, -1)}
         </code>
+      )
+    }
+    const linkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)]+)\)$/)
+    if (linkMatch) {
+      return (
+        <a
+          key={idx}
+          href={linkMatch[2]}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-emerald-400 underline underline-offset-2 hover:text-emerald-300"
+        >
+          {linkMatch[1]}
+        </a>
       )
     }
     return <React.Fragment key={idx}>{part}</React.Fragment>

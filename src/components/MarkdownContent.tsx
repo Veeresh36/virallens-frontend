@@ -172,18 +172,14 @@ export function MarkdownContent({ content }: { content: string }) {
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
             Related Videos ({youtubeIds.length})
           </p>
-          <div
-            className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 ${
-              youtubeIds.length >= 3 ? 'max-h-72 overflow-y-auto pr-1' : ''
-            }`}
-          >
+          <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
             {youtubeIds.map((vid) => (
               <a
                 key={vid}
                 href={`https://www.youtube.com/watch?v=${vid}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-obsidian)]/60 hover:border-emerald-500/50 transition-all duration-200"
+                className="group relative w-56 shrink-0 snap-start overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-obsidian)]/60 hover:border-emerald-500/50 transition-all duration-200"
               >
                 <div className="relative aspect-video w-full overflow-hidden">
                   <img

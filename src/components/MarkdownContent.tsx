@@ -1,5 +1,15 @@
 import React from 'react'
-import { Download } from 'lucide-react'
+import { Download, ExternalLink, Play } from 'lucide-react'
+
+function extractYouTubeIds(text: string): string[] {
+  const regex = /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})/g
+  const ids = new Set<string>()
+  let match: RegExpExecArray | null
+  while ((match = regex.exec(text)) !== null) {
+    ids.add(match[1])
+  }
+  return Array.from(ids)
+}
 
 function downloadTableCsv(headers: string[], rows: string[][]) {
   const escape = (val: string) => `"${val.replace(/"/g, '""')}"`
@@ -151,5 +161,52 @@ export function MarkdownContent({ content }: { content: string }) {
     i++
   }
 
-  return <div className="space-y-1">{blocks}</div>
+  const youtubeIds = extractYouTubeIds(content)
+
+  return (
+    <div className="space-y-2">
+      <div className="space-y-1">{blocks}</div>
+
+      {youtubeIds.length > 0 && (
+        <div className="pt-2">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
+            Related Videos ({youtubeIds.length})
+          </p>
+          <div
+            className={`grid grid-cols-1 sm:grid-cols-2 gap-2.5 ${
+              youtubeIds.length >= 3 ? 'max-h-72 overflow-y-auto pr-1' : ''
+            }`}
+          >
+            {youtubeIds.map((vid) => (
+              <a
+                key={vid}
+                href={`https://www.youtube.com/watch?v=${vid}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group relative overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-obsidian)]/60 hover:border-emerald-500/50 transition-all duration-200"
+              >
+                <div className="relative aspect-video w-full overflow-hidden">
+                  <img
+                    src={`https://img.youtube.com/vi/${vid}/hqdefault.jpg`}
+                    alt="YouTube video thumbnail"
+                    loading="lazy"
+                    className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                  />
+                  <div className="absolute inset-0 bg-black/30 flex items-center justify-center group-hover:bg-black/20 transition-colors">
+                    <div className="h-10 w-10 rounded-full bg-emerald-600/90 text-white flex items-center justify-center shadow-lg">
+                      <Play className="h-4 w-4 fill-current ml-0.5" />
+                    </div>
+                  </div>
+                </div>
+                <div className="px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)] group-hover:text-emerald-400">
+                  <span className="truncate">Watch on YouTube</span>
+                  <ExternalLink className="h-3 w-3 shrink-0" />
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }

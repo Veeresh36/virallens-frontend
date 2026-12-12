@@ -64,6 +64,20 @@ function renderInline(text: string): React.ReactNode[] {
   })
 }
 
+function extractYouTubeSearchLinks(text: string): { title: string; url: string }[] {
+  const regex = /\[([^\]]+)\]\((https?:\/\/(?:www\.)?youtube\.com\/results\?search_query=[^)]+)\)/g
+  const items: { title: string; url: string }[] = []
+  const seen = new Set<string>()
+  let match: RegExpExecArray | null
+  while ((match = regex.exec(text)) !== null) {
+    if (!seen.has(match[2])) {
+      seen.add(match[2])
+      items.push({ title: match[1], url: match[2] })
+    }
+  }
+  return items
+}
+
 export function MarkdownContent({ content }: { content: string }) {
   const lines = content.split('\n')
   const blocks: React.ReactNode[] = []
@@ -176,15 +190,16 @@ export function MarkdownContent({ content }: { content: string }) {
   }
 
   const youtubeIds = extractYouTubeIds(content)
+  const youtubeSearches = extractYouTubeSearchLinks(content)
 
   return (
     <div className="space-y-2">
       <div className="space-y-1">{blocks}</div>
 
-      {youtubeIds.length > 0 && (
+      {(youtubeIds.length > 0 || youtubeSearches.length > 0) && (
         <div className="pt-2">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--text-secondary)] mb-2">
-            Related Videos ({youtubeIds.length})
+            Related Videos ({youtubeIds.length || youtubeSearches.length})
           </p>
           <div className="flex gap-3 overflow-x-auto pb-2 snap-x">
             {youtubeIds.map((vid) => (
@@ -214,6 +229,30 @@ export function MarkdownContent({ content }: { content: string }) {
                 </div>
               </a>
             ))}
+
+            {youtubeIds.length === 0 &&
+              youtubeSearches.map((item) => (
+                <a
+                  key={item.url}
+                  href={item.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group relative w-56 shrink-0 snap-start overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-obsidian)]/60 hover:border-emerald-500/50 transition-all duration-200 flex flex-col justify-between"
+                >
+                  <div className="aspect-video w-full bg-gradient-to-br from-emerald-950/80 via-[#0b1114] to-emerald-900/40 flex flex-col items-center justify-center p-3 text-center">
+                    <div className="h-10 w-10 rounded-full bg-emerald-600/90 text-white flex items-center justify-center shadow-lg mb-2 group-hover:scale-110 transition-transform">
+                      <Play className="h-4 w-4 fill-current ml-0.5" />
+                    </div>
+                    <p className="text-[11px] font-medium text-[var(--text-primary)] line-clamp-2">
+                      {item.title}
+                    </p>
+                  </div>
+                  <div className="px-2.5 py-2 flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)] group-hover:text-emerald-400 border-t border-[var(--border-subtle)]">
+                    <span className="truncate">Open on YouTube</span>
+                    <ExternalLink className="h-3 w-3 shrink-0" />
+                  </div>
+                </a>
+              ))}
           </div>
         </div>
       )}

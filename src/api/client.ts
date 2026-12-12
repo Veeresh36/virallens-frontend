@@ -8,6 +8,7 @@ import type {
 } from '../types'
 
 const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+let memoryCsrfToken: string | null = null
 
 function getCookie(name: string): string | null {
   const match = document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`))
@@ -19,7 +20,7 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers || {})
 
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    const csrf = getCookie('csrftoken')
+    const csrf = memoryCsrfToken || getCookie('csrftoken')
     if (csrf) {
       headers.set('X-CSRFToken', csrf)
     }
@@ -43,7 +44,13 @@ async function request<T>(url: string, options: RequestInit = {}): Promise<T> {
 }
 
 export const authApi = {
-  ensureCsrf: () => request<{ detail: string }>('/api/auth/csrf/'),
+  ensureCsrf: async () => {
+    const res = await request<{ detail: string; csrfToken?: string }>('/api/auth/csrf/')
+    if (res.csrfToken) {
+      memoryCsrfToken = res.csrfToken
+    }
+    return res
+  },
   me: () => request<{ user: User }>('/api/auth/me/'),
   register: (payload: { email: string; password: string; name: string }) =>
     request<{ user: User }>('/api/auth/register/', {

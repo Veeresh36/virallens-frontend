@@ -68,6 +68,8 @@ export default function App() {
 
   useEffect(() => {
     const init = async () => {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), 5000)
       try {
         await authApi.ensureCsrf()
         const res = await authApi.me()
@@ -75,6 +77,7 @@ export default function App() {
       } catch {
         setUser(null)
       } finally {
+        clearTimeout(timer)
         setAuthChecking(false)
       }
     }

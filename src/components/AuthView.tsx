@@ -3,6 +3,8 @@ import { Lock, Mail, ShieldCheck, Sparkles, User as UserIcon } from 'lucide-reac
 import { authApi } from '../api/client'
 import type { User } from '../types'
 
+const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+
 interface Props {
   onSuccess: (user: User) => void
   onToast: (type: 'success' | 'error' | 'warning' | 'info', msg: string) => void
@@ -173,7 +175,7 @@ export function AuthView({ onSuccess, onToast }: Props) {
         </div>
 
         <a
-          href="/api/auth/google/login/"
+          href={`${API_BASE}/api/auth/google/login/`}
           className="w-full flex items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface-elevated)] hover:bg-[var(--bg-obsidian)] py-2.5 text-sm font-medium text-[var(--text-primary)] transition-colors"
         >
           Continue with Google

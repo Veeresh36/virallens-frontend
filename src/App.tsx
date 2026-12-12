@@ -68,16 +68,21 @@ export default function App() {
 
   useEffect(() => {
     const init = async () => {
-      const controller = new AbortController()
-      const timer = setTimeout(() => controller.abort(), 5000)
+      const timeout = new Promise<never>((_, reject) =>
+        setTimeout(() => reject(new Error('timeout')), 4000)
+      )
       try {
-        await authApi.ensureCsrf()
-        const res = await authApi.me()
-        setUser(res.user)
+        await Promise.race([
+          (async () => {
+            await authApi.ensureCsrf()
+            const res = await authApi.me()
+            setUser(res.user)
+          })(),
+          timeout,
+        ])
       } catch {
         setUser(null)
       } finally {
-        clearTimeout(timer)
         setAuthChecking(false)
       }
     }
